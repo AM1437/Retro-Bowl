@@ -1,150 +1,94 @@
 (() => {
-  const font = document.createElement("link");
-  font.rel = "stylesheet";
-  font.href = "https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap";
+  if (location.hash === '#career-check') return;
+  const game = document.querySelector('iframe');
+  const font = document.createElement('link');
+  font.rel = 'stylesheet';
+  font.href = 'https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap';
   document.head.append(font);
-
-  const root = document.body.appendChild(document.createElement("div"))
-    .attachShadow({ mode: "open" });
-
+  const host = document.body.appendChild(document.createElement('div'));
+  const root = host.attachShadow({mode:'open'});
   root.innerHTML = `
     <style>
-      :host {
-        all: initial;
-        position: fixed;
-        inset: 0;
-        z-index: 2147483647;
-        pointer-events: none;
-      }
-
-      button, section, textarea {
-        background: #091831;
-        color: #ffd35c;
-        border: 3px solid #ffd35c;
-        border-radius: 0;
-        box-sizing: border-box;
-      }
-
-      button {
-        font: 11px/1.5 "Press Start 2P", monospace;
-        padding: 10px;
-        cursor: pointer;
-        appearance: none;
-      }
-
-      #mods {
-        position: absolute;
-        top: 12px;
-        right: 12px;
-        pointer-events: auto;
-      }
-
-      #overlay {
-        position: absolute;
-        inset: 0;
-        background: #0008;
-        pointer-events: auto;
-      }
-
-      #overlay:not([hidden]) {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-
-      section {
-        width: min(400px, 94vw);
-        max-height: calc(100% - 116px);
-        overflow: auto;
-        padding: 12px;
-      }
-
-      nav {
-        display: flex;
-        gap: 6px;
-      }
-
-      nav button {
-        flex: 1;
-        font-size: clamp(8px, 2.5vw, 11px);
-      }
-
-      [aria-pressed="true"] {
-        background: #ffd35c;
-        color: #091831;
-      }
-
-      footer {
-        margin-top: 80px;
-      }
-
-      footer button {
-        font-size: 9px;
-      }
-
-      textarea {
-        width: 100%;
-        margin-top: 10px;
-        padding: 6px;
-        font: 14px monospace;
-        resize: none;
-      }
+      :host {position:fixed;inset:0;z-index:1000;background:black;color:white;overflow:auto;display:flex;font:clamp(10px,min(2vw,3vh),24px)/1.5 'Press Start 2P',monospace;text-align:center}
+      :host([hidden]),[hidden]{display:none!important}
+      main {margin:auto;width:min(92vw,126vh,1080px);padding:16px 0}
+      h1 {font:inherit;font-size:1.5em;margin:0 0 .6em;white-space:nowrap;letter-spacing:-.04em}
+      i {display:inline-block;width:.88em;height:.88em;background:#fff;clip-path:polygon(36% 0,64% 0,64% 28%,100% 28%,100% 50%,78% 50%,78% 70%,88% 70%,88% 100%,66% 100%,66% 85%,34% 85%,34% 100%,12% 100%,12% 70%,22% 70%,22% 50%,0 50%,0 28%,36% 28%)}
+      i:first-child {background:#e03446} i:last-child {background:#4668ec}
+      section,button {background:#3e66ef;color:white;border:clamp(3px,.55vh,6px) solid white;border-radius:7px}
+      section {padding:clamp(18px,6vh,64px) 7%}
+      h2 {font:inherit;font-size:.85em;color:#ffdf66;text-shadow:0 3px #193994;margin:0 0 2em;display:flex;align-items:center;gap:1.2em}
+      h2:before,h2:after{content:'';height:4px;background:white;flex:1}
+      nav {display:flex;gap:7%;justify-content:center}
+      button {cursor:pointer;font:inherit;box-shadow:-.18em .24em #242637;padding:.65em 1em;touch-action:manipulation}
+      nav button {width:46%;display:grid;justify-items:center;align-items:center;gap:1em;padding:1.35em .25em}
+      button:hover,button:focus-visible {background:#2850d3;border-color:#ffe67a;outline:none}
+      button:active {transform:translateY(4px);box-shadow:none}
+      svg {width:5em;height:4em;shape-rendering:crispEdges}
+      #slots {padding:1em 7%}
+      #slots h2 {margin-bottom:.6em}
+      ol {list-style:none;padding:0;margin:0;font-size:max(10px,.66em)}
+      li {display:flex;justify-content:space-between;gap:1em;padding:.72em 0;border-bottom:2px solid #90b0ff;overflow-wrap:anywhere}
+      li span {text-align:right;min-width:0}
+      p {font-size:max(9px,.52em);line-height:1.8;color:#fff}
+      #back {font-size:.8em;min-height:44px}
+      @media(max-aspect-ratio:4/5){nav{flex-direction:column;gap:22px}nav button{width:100%;font-size:1.5em}h1{font-size:4.6vw}h2{font-size:1.15em}}
     </style>
-
-    <div id="overlay" hidden>
-      <section role="dialog" aria-label="Mods">
-        <nav>
-          <button aria-pressed="true">CAREER MODE</button>
-          <button aria-pressed="false">COACH MODE</button>
-        </nav>
-
-        <footer>
-          <button>SHOW SAVE KEYS</button>
-          <textarea hidden readonly rows="5"></textarea>
-        </footer>
+    <main>
+      <h1><i></i> TUFF RETRO BOWL <i></i></h1>
+      <section id="modes"><h2>SELECT MODE</h2><nav>
+        <button id="career"><svg aria-hidden="true" viewBox="0 0 30 24">
+          <path fill="#192757" d="M7 2h13v2h4v3h3v10h-6v2h7v5H7v-3H3v-4H1V9h2V5h4z"/>
+          <path fill="white" d="M8 3h11v2h4v3h2v4H15v8H7v-2H4V8h2V5h2z"/>
+          <path fill="#ed3947" d="M15 3h4v2h3v3h2v3h-4V8h-2V6h-3z"/>
+          <path fill="#21326b" d="M9 12h4v4H9z"/><path fill="#b9d5ff" d="M5 16h4v2h6v2H7v-2H5zM16 16h11v2H16zM14 21h14v2H14zM25 18h2v3h-2zM18 18h2v3h-2z"/>
+        </svg>CAREER</button>
+        <button id="coach"><svg aria-hidden="true" viewBox="0 0 30 24">
+          <path fill="#192757" d="M5 2h20v22H5zM11 0h8v5h-8z"/><path fill="#ffbe57" d="M6 3h18v20H6z"/><path fill="#174f47" d="M8 5h14v16H8z"/><path fill="#dceaff" d="M11 2h8v4h-8zM13 1h4v3h-4z"/>
+          <path fill="none" stroke="white" stroke-width="1.4" d="M10 16l3 3m0-3l-3 3m7-2h3v2h-3zM11 14v-3h8m-3-3l3 3-3 3"/>
+        </svg>COACH</button>
+      </nav></section>
+      <section id="slots" hidden><h2>CAREER SAVES</h2><ol></ol>
+        <p>Player creation coming soon</p><button id="back">BACK</button>
       </section>
-    </div>
-
-    <button id="mods" aria-expanded="false">MODS</button>
-  `;
-
-  const overlay = root.querySelector("#overlay");
-  const mods = root.querySelector("#mods");
-
-  mods.onclick = () => {
-    overlay.hidden = !overlay.hidden;
-    mods.setAttribute("aria-expanded", String(!overlay.hidden));
-  };
-
-  const tabs = root.querySelectorAll("nav button");
-
-  tabs.forEach(tab => {
-    tab.onclick = () => {
-      tabs.forEach(item => {
-        item.setAttribute("aria-pressed", String(item === tab));
-      });
-    };
-  });
-
-  const box = root.querySelector("textarea");
-
-  root.querySelector("footer button").onclick = () => {
-    box.hidden = false;
-
-    try {
-      const keys = [];
-
-      for (let i = 0; i < localStorage.length; i++) {
-        keys.push(localStorage.key(i));
+    </main>`;
+  const find = selector => root.querySelector(selector);
+  function display(mode) {
+    const coach = mode === 'coach';
+    host.hidden = coach;
+    game.inert = !coach;
+    if (coach) { game.focus(); return; }
+    find('#modes').hidden = mode === 'career';
+    find('#slots').hidden = mode !== 'career';
+    if (mode === 'career') {
+      const list = find('ol');
+      list.replaceChildren();
+      for (let slot = 1; slot <= 5; slot++) {
+        const row = document.createElement('li');
+        const value = document.createElement('span');
+        try {
+          const p = window.TuffCareer.load(slot)?.player;
+          value.textContent = p ? [p.name,p.position,p.team].join(' / ') : 'EMPTY';
+        } catch { value.textContent = 'UNAVAILABLE'; }
+        row.append('SAVE ' + slot,value);
+        list.append(row);
       }
-
-      box.value = keys.join("\n");
-    } catch {
-      box.value = "Storage unavailable";
-    }
-
-    box.select();
-  };
+      find('#back').focus();
+    } else if (mode === 'home') find('#career').focus();
+  }
+  for (const mode of ['career','coach']) {
+    find('#' + mode).onclick = () => {
+      history.pushState({mode},'');
+      display(mode);
+    };
+  }
+  find('#back').onclick = () => history.back();
+  window.addEventListener('popstate', e => display(e.state?.mode || 'home'));
+  root.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !find('#slots').hidden) history.back();
+  });
+  history.replaceState(null,'');
+  display('start');
 })();
 
 // Career data v1. The base game owns RetroBowl.0.*; this module never writes there.
