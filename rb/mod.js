@@ -1,4 +1,5 @@
 (() => {
+  document.title = 'Supreme Retro Bowl';
   if (location.hash === '#career-check') return;
   const game = document.querySelector('iframe');
   const font = document.createElement('link');
@@ -25,17 +26,23 @@
       button:hover,button:focus-visible {background:#2850d3;border-color:#ffe67a;outline:none}
       button:active {transform:translateY(4px);box-shadow:none}
       svg {width:5em;height:4em;shape-rendering:crispEdges}
-      #slots {padding:1em 7%}
-      #slots h2 {margin-bottom:.6em}
-      ol {list-style:none;padding:0;margin:0;font-size:max(10px,.66em)}
-      li {display:flex;justify-content:space-between;gap:1em;padding:.72em 0;border-bottom:2px solid #90b0ff;overflow-wrap:anywhere}
-      li span {text-align:right;min-width:0}
-      p {font-size:max(9px,.52em);line-height:1.8;color:#fff}
-      #back {font-size:.8em;min-height:44px}
-      @media(max-aspect-ratio:4/5){nav{flex-direction:column;gap:22px}nav button{width:100%;font-size:1.5em}h1{font-size:4.6vw}h2{font-size:1.15em}}
+      #slots {padding:4% 5%;container-type:inline-size}
+      ol {list-style:none;padding:0;margin:0;display:grid;gap:2.8cqw}
+      li {display:grid;grid-template-columns:10% 52% 29%;justify-content:space-between;align-items:center;font-size:2.25cqw}
+      .slot,li button {height:10cqw;box-sizing:border-box;border:clamp(2px,.56cqw,6px) solid #fff;border-radius:.95cqw}
+      .slot {position:relative;display:grid;place-items:center;min-width:0}
+      .slot b {position:absolute;top:0;transform:translateY(-60%);padding:0 .5em;background:#3e66ef;font-weight:400}
+      .slot span {font-size:.72em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:95%;margin-top:.5em}
+      li button:disabled {opacity:1;cursor:default;padding:0;background:#3e66ef;color:white;border-color:white;transform:none;box-shadow:-.38cqw .65cqw #242637}
+      li button.remove:disabled {background:#212121;color:#444;border-color:#474747;box-shadow:none;font-size:4cqw}
+      footer:not([hidden]) {display:flex;align-items:center;justify-content:space-between;gap:1em;margin-top:1em}
+      footer p {font-size:max(9px,.54em);line-height:1.7;text-align:right}
+      #back {font-size:.7em;min-height:42px}
+      @media(max-aspect-ratio:4/5){nav{flex-direction:column;gap:22px}nav button{width:100%;font-size:1.5em}h1{font-size:4.4vw}h2{font-size:1.15em}
+        ol{gap:5cqw}li{font-size:2.55cqw;grid-template-columns:12% 51% 31%}.slot,li button{height:13cqw}#back{font-size:10px}}
     </style>
     <main>
-      <h1><i></i> TUFF RETRO BOWL <i></i></h1>
+      <h1><i></i> SUPREME RETRO BOWL <i></i></h1>
       <section id="modes"><h2>SELECT MODE</h2><nav>
         <button id="career"><svg aria-hidden="true" viewBox="0 0 30 24">
           <path fill="#192757" d="M7 2h13v2h4v3h3v10h-6v2h7v5H7v-3H3v-4H1V9h2V5h4z"/>
@@ -48,9 +55,8 @@
           <path fill="none" stroke="white" stroke-width="1.4" d="M10 16l3 3m0-3l-3 3m7-2h3v2h-3zM11 14v-3h8m-3-3l3 3-3 3"/>
         </svg>COACH</button>
       </nav></section>
-      <section id="slots" hidden><h2>CAREER SAVES</h2><ol></ol>
-        <p>Player creation coming soon</p><button id="back">BACK</button>
-      </section>
+      <section id="slots" aria-label="Career saves" hidden><ol></ol></section>
+      <footer hidden><button id="back">BACK</button><p>Player creation coming soon</p></footer>
     </main>`;
   const find = selector => root.querySelector(selector);
   function display(mode) {
@@ -59,18 +65,26 @@
     game.inert = !coach;
     if (coach) { game.focus(); return; }
     find('#modes').hidden = mode === 'career';
-    find('#slots').hidden = mode !== 'career';
+    find('#slots').hidden = find('footer').hidden = mode !== 'career';
     if (mode === 'career') {
       const list = find('ol');
       list.replaceChildren();
       for (let slot = 1; slot <= 5; slot++) {
         const row = document.createElement('li');
-        const value = document.createElement('span');
+        row.innerHTML = '<button class="remove" disabled aria-label="Delete save">X</button>' +
+          '<div class="slot"><b></b><span></span></div><button disabled>NEW GAME</button>';
+        row.querySelector('b').textContent = 'SAVE ' + slot;
+        const value = row.querySelector('span');
         try {
           const p = window.TuffCareer.load(slot)?.player;
-          value.textContent = p ? [p.name,p.position,p.team].join(' / ') : 'EMPTY';
-        } catch { value.textContent = 'UNAVAILABLE'; }
-        row.append('SAVE ' + slot,value);
+          if (p) {
+            value.textContent = [p.name,p.position,p.team].join(' / ');
+            row.lastElementChild.textContent = 'CONTINUE';
+          }
+        } catch {
+          value.textContent = 'UNAVAILABLE';
+          row.lastElementChild.textContent = 'LOCKED';
+        }
         list.append(row);
       }
       find('#back').focus();
